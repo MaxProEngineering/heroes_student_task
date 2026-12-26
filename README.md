@@ -211,7 +211,7 @@ GeneratePresetImpl.generate(unitList, maxPoints)
 | `GeneratePresetImpl.generate` | $O(n \cdot m)$ | $O(n \text{ log } n + m)$<br>*(улучшено)* |
 | `SuitableForAttackUnitsFinderImpl.getSuitableUnits` | $O(n)$<br>*(при 3 рядах)* | $O(n)$ |
 | `UnitTargetPathFinderImpl.getTargetPath` | $O(W \cdot H * \log W \cdot H)$ | $O(W \cdot H * \log W \cdot H)$<br>*(ускорен эвристикой A\*)* |
-| `SimulateBattleImpl.simulate` | $O\left(n^2 \, \log n\right)$ | $O\left(n^2 \, \log n\right)$ |
+| `SimulateBattleImpl.simulate` | $O\left(n^2 \text{ log } n\right)$ | $O\left(n^2 \text{ log } n\right)$ |
 
 ---
 
