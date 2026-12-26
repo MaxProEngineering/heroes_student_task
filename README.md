@@ -398,9 +398,8 @@ GeneratePresetImpl.generate(unitList, maxPoints)
 
 ## 4. Сборка проекта, CI/CD и запуск игры
 
-### 4.1. Сборка JAR-артефакта
+### 4.1. Сборка JAR-артефакта через Gradle
 
-**Способ А — через Gradle (рекомендуемый):**
 ```bash
 ./gradlew clean check jar
 ```
@@ -413,11 +412,6 @@ GeneratePresetImpl.generate(unitList, maxPoints)
 6. `jacocoTestCoverageVerification` — автоматический контроль минимального порога покрытия строк JaCoCo ($\ge 80\%$).
 7. `jar` — упаковка чистого архива `build/libs/heroes_student_task.jar` без включения библиотечных классов `heroes_task_lib-1.0-SNAPSHOT.jar`.
 8. `copyJarToRepo` — автоматическое копирование актуального `heroes_student_task.jar` в директорию `jar/` в корне репозитория.
-
-**Способ Б — через IntelliJ IDEA Artifacts:**
-1. Откройте **File → Project Structure → Artifacts** и выберите **`heroes_student_task:jar`**.
-2. В правой панели **Output Layout** оставьте только **`'heroes_student_task' compile output`** (удалите `heroes_task_lib-1.0-SNAPSHOT.jar`, если он попал в список).
-3. Выполните **Build → Build Artifacts... → heroes_student_task:jar → Build**. Файл появится в `out/artifacts/heroes_student_task_jar/heroes_student_task.jar` (при необходимости обновите копию в `jar/heroes_student_task.jar`).
 
 ### 4.2. Проверка структуры JAR и запуск игры
 1. Убедитесь, что внутри архива находятся только скомпилированные классы пакета `com/heroes_task/programs/`:
