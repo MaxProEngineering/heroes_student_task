@@ -1,0 +1,83 @@
+# Отображаемое название рабочего процесса (workflow) на вкладке Actions в GitHub
+name: Java CI & Coverage Check
+
+# Условия автоматического запуска пайплайна
+on:
+  # Запуск проверки при отправке коммитов (push) в указанные ветки
+  push:
+    # Список отслеживаемых веток для события push
+    branches: [ main, master ]
+  # Запуск проверки при создании или обновлении Pull Request в указанные ветки
+  pull_request:
+    # Список целевых веток для события pull_request
+    branches: [ main, master ]
+
+# Описание задач (jobs), выполняемых в рамках рабочего процесса
+jobs:
+  # Идентификатор задачи сборки, тестирования и проверки покрытия
+  build-and-test:
+    # Отображаемое имя задачи в интерфейсе GitHub Actions
+    name: Build, Unit Tests & JaCoCo Coverage
+    # Выбор виртуальной машины Ubuntu последней стабильной версии
+    runs-on: ubuntu-latest
+
+    # Последовательность шагов выполнения задачи
+    steps:
+      # Шаг 1: Клонирование исходного кода репозитория на раннер
+      - name: Checkout repository
+        # Использование официального действия checkout версии 4
+        uses: actions/checkout@v4
+
+      # Шаг 2: Установка и настройка Java Development Kit (JDK 17)
+      - name: Set up JDK 17
+        # Использование официального действия setup-java версии 4
+        uses: actions/setup-java@v4
+        # Параметры конфигурации окружения Java
+        with:
+          # Указание версии Java 17 (LTS)
+          java-version: '17'
+          # Выбор дистрибутива Eclipse Temurin
+          distribution: 'temurin'
+          # Включение кэширования зависимостей Gradle для ускорения повторных сборок
+          cache: 'gradle'
+
+      # Шаг 3: Выдача прав на выполнение скрипту обёртки Gradle в Linux
+      - name: Grant execute permission for gradlew
+        # Изменение прав доступа файла gradlew на исполняемый
+        run: chmod +x gradlew
+
+      # Шаг 4: Запуск компиляции, всех Unit-тестов JUnit 5 и проверки порога покрытия JaCoCo
+      - name: Run Unit tests and verify code coverage
+        # Выполнение задачи check с подробным выводом логов в консоль
+        run: ./gradlew check --info
+
+      # Шаг 5: Сборка итогового JAR-артефакта без дублирования игровой библиотеки
+      - name: Build student task JAR
+        # Запуск задачи jar для формирования heroes_student_task.jar
+        run: ./gradlew jar
+
+      # Шаг 6: Сохранение HTML-отчёта о покрытии кода JaCoCo в артефакты сборки
+      - name: Upload JaCoCo coverage report
+        # Выполнение шага всегда (даже если проверка порога покрытия завершилась с ошибкой)
+        if: always()
+        # Использование официального действия upload-artifact версии 4
+        uses: actions/upload-artifact@v4
+        # Параметры загружаемого артефакта
+        with:
+          # Имя архива отчёта на странице результатов сборки в GitHub
+          name: jacoco-coverage-report
+          # Путь к сгенерированной директории с HTML-отчётом JaCoCo
+          path: build/reports/jacoco/test/html/
+
+      # Шаг 7: Сохранение собранного JAR-файла в артефакты сборки для скачивания
+      - name: Upload built JAR artifact
+        # Выполнение шага только при успешном прохождении всех предыдущих этапов
+        if: success()
+        # Использование официального действия upload-artifact версии 4
+        uses: actions/upload-artifact@v4
+        # Параметры загружаемого JAR-артефакта
+        with:
+          # Имя артефакта в интерфейсе GitHub Actions
+          name: heroes-student-task-jar
+          # Путь к собранному файлу heroes_student_task.jar
+          path: build/libs/heroes_student_task.jar

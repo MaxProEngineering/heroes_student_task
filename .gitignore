@@ -1,0 +1,18 @@
+# Временные папки сборки Gradle и IntelliJ IDEA
+.gradle/
+build/
+out/
+
+# Локальные настройки IDE
+.idea/
+*.iml
+
+# Системные файлы
+.DS_Store
+Thumbs.db
+
+# Игнорировать случайные JAR-файлы, кроме нужных для проекта и сдачи
+*.jar
+!libs/heroes_task_lib-1.0-SNAPSHOT.jar
+!gradle/wrapper/gradle-wrapper.jar
+!jar/heroes_student_task.jar

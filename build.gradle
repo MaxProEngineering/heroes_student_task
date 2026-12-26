@@ -1,0 +1,211 @@
+// Блок подключения плагинов сборки проекта и анализа покрытия кода
+plugins {
+    // Подключение стандартного плагина Java для компиляции, тестирования и упаковки JAR
+    id 'java'
+    // Подключение плагина JaCoCo для измерения и проверки процента покрытия кода тестами
+    id 'jacoco'
+}
+
+// Указание идентификатора группы проекта
+group = 'com.heroes_task'
+// Указание текущей версии сборки проекта
+version = '1.0-SNAPSHOT'
+
+// Блок конфигурации параметров компилятора и целевой версии платформы Java
+java {
+    // Установка версии синтаксиса исходного кода Java 17
+    sourceCompatibility = JavaVersion.VERSION_17
+    // Установка целевой версии байт-кода JVM 17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+// Настройка всех задач компиляции исходного кода и тестов
+tasks.withType(JavaCompile).configureEach {
+    // Явное задание кодировки UTF-8 для корректной обработки кириллицы в комментариях и строках
+    options.encoding = 'UTF-8'
+}
+
+// Переопределение стандартных директорий исходного кода под структуру проекта студента
+sourceSets {
+    // Настройка набора файлов основного исходного кода
+    main {
+        // Настройка директорий с исходниками на языке Java
+        java {
+            // Указание папки src/ в качестве корня основного исходного кода
+            srcDirs = ['src']
+        }
+    }
+    // Настройка набора файлов модульных и нагрузочных тестов
+    test {
+        // Настройка директорий с тестовыми исходниками на языке Java
+        java {
+            // Указание папки test/ в качестве корня тестового кода
+            srcDirs = ['test']
+        }
+    }
+}
+
+// Блок объявления репозиториев для загрузки внешних зависимостей
+repositories {
+    // Подключение центрального репозитория Maven Central для загрузки JUnit 5 и JaCoCo
+    mavenCentral()
+}
+
+// Блок объявления зависимостей основного модуля и модульных тестов
+dependencies {
+    // Подключение игровой библиотеки только на этапе компиляции (без включения её в итоговый JAR)
+    compileOnly files('libs/heroes_task_lib-1.0-SNAPSHOT.jar')
+    // Подключение игровой библиотеки для компиляции и выполнения модульных тестов
+    testImplementation files('libs/heroes_task_lib-1.0-SNAPSHOT.jar')
+
+    // Подключение BOM-файла JUnit 5 для согласования версий всех компонентов фреймворка
+    testImplementation platform('org.junit:junit-bom:5.10.2')
+    // Подключение основного API и движка выполнения тестов JUnit Jupiter
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    // Подключение лаунчера платформы JUnit для запуска тестов из Gradle и CI/CD
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+// Настройка задачи сборки итогового JAR-артефакта
+jar {
+    // Задание имени выходного файла архива для подстановки в папку jars/ игры
+    archiveFileName = 'heroes_student_task.jar'
+    // Включение в архив только скомпилированных классов основного набора sourceSets.main
+    from sourceSets.main.output
+    // Автоматический запуск копирования собранного JAR в папку jar/ после сборки
+    finalizedBy 'copyJarToRepo'
+}
+
+// Задача автоматического копирования собранного JAR-файла в директорию jar/ репозитория
+tasks.register('copyJarToRepo', Copy) {
+    // Указание зависимости от задачи jar, чтобы копировался актуальный архив
+    dependsOn jar
+    // Источник копирования — выходной файл задачи jar (build/libs/heroes_student_task.jar)
+    from jar.archiveFile
+    // Целевая директория в корне проекта для хранения JAR в Git-репозитории
+    into layout.projectDirectory.dir('jar')
+}
+
+// Импорт фабрики стилизованного (цветного) вывода консоли Gradle
+import org.gradle.internal.logging.text.StyledTextOutputFactory
+// Импорт перечисления стилей текста Gradle (зелёный Success, красный Failure и др.)
+import org.gradle.internal.logging.text.StyledTextOutput.Style
+
+// Настройка задачи запуска модульных и нагрузочных тестов
+test {
+    // Активация движка JUnit Platform для выполнения тестов JUnit 5
+    useJUnitPlatform()
+    // Установка системной кодировки UTF-8 при выполнении тестовых процессов
+    systemProperty 'file.encoding', 'UTF-8'
+    // Упорядочивание запуска тестовых классов строго по их отображаемому имени @DisplayName
+    systemProperty 'junit.jupiter.testclass.order.default', 'org.junit.jupiter.api.ClassOrderer$DisplayName'
+
+    // Создание объекта стилизованного вывода для безопасной цветной печати в терминал
+    def out = services.get(StyledTextOutputFactory).create('test-output')
+    // Счётчик для сквозной нумерации всех 22 тестов при выводе в консоль
+    int testCounter = 0
+
+    // Вывод пустой строки перед запуском первого теста для визуального отделения от заголовка > Task :test
+    beforeSuite { desc ->
+        // Проверка того, что запускается корневой набор всех тестов
+        if (!desc.parent) {
+            // Печать пустой строки в консоль
+            out.println("")
+        }
+    }
+
+    // Перехват завершения каждого отдельного тестового метода для двухстрочного цветного вывода
+    afterTest { desc, result ->
+        // Увеличение сквозного счётчика пройденных тестов на единицу
+        testCounter++
+        // Получение отображаемого имени родительского класса (@DisplayName) без повторяющейся цифры в начале
+        String groupName = desc.parent ? desc.parent.displayName.replaceFirst('^\\d+\\.\\s*', '') : desc.className.tokenize('.').last()
+        // Выбор нативного стиля цвета Gradle в зависимости от результата теста
+        Style statusStyle = result.resultType.name() == 'SUCCESS' ? Style.Success : (result.resultType.name() == 'FAILURE' ? Style.Failure : Style.Info)
+        // Печать первой строки: сквозной номер, название модуля и техническое имя тестового метода
+        out.text(String.format("[%2d] %s > %s — ", testCounter, groupName, desc.name))
+        // Печать зелёного (или красного) статуса прохождения теста в конце первой строки
+        out.withStyle(statusStyle).println(result.resultType.toString())
+        // Печать развёрнутого описания теста из @DisplayName на второй строке с аккуратным отступом
+        out.println("     " + desc.displayName)
+    }
+
+    // Автоматический запуск генерации отчёта JaCoCo сразу после выполнения тестов
+    finalizedBy jacocoTestReport
+
+    // Вывод общей итоговой статистики после завершения всех тестовых наборов
+    afterSuite { desc, result ->
+        // Проверка того, что обработан корневой (итоговый) набор всех тестов
+        if (!desc.parent) {
+            // Выбор нативного стиля цвета для итогового статуса прогона
+            Style totalStyle = result.resultType.name() == 'SUCCESS' ? Style.Success : Style.Failure
+            // Печать заголовка итоговой строки
+            out.text("\nИтоговый результат: ")
+            // Печать цветного статуса SUCCESS / FAILURE
+            out.withStyle(totalStyle).text(result.resultType.toString())
+            // Печать статистики количества тестов и переход на новую строку
+            out.println(" (${result.testCount} тестов, ${result.successfulTestCount} пройдено, ${result.failedTestCount} упало)")
+        }
+    }
+}
+
+// Настройка версии инструмента анализа покрытия кода JaCoCo
+jacoco {
+    // Указание стабильной версии движка JaCoCo 0.8.11 (поддерживает Java 17)
+    toolVersion = '0.8.11'
+}
+
+// Настройка задачи формирования отчётов о покрытии кода тестами
+jacocoTestReport {
+    // Указание зависимости от задачи test, чтобы отчёт строился по свежим результатам
+    dependsOn test
+    // Конфигурация форматов выходных отчётов о покрытии
+    reports {
+        // Включение генерации визуального HTML-отчёта для просмотра в браузере
+        html.required = true
+        // Включение генерации XML-отчёта для интеграции с CI/CD системами
+        xml.required = true
+    }
+    // Фильтрация анализируемых классов после оценки конфигурации проекта
+    afterEvaluate {
+        // Ограничение расчёта покрытия только пакетом реализованных студентом алгоритмов
+        classDirectories.setFrom(files(classDirectories.files.collect {
+            // Выбор скомпилированных классов исключительно из пакета com/heroes_task/programs
+            fileTree(dir: it, include: ['com/heroes_task/programs/**'])
+        }))
+    }
+}
+
+// Настройка задачи автоматической проверки соблюдения минимального порога покрытия
+jacocoTestCoverageVerification {
+    // Указание зависимости от задачи генерации отчёта JaCoCo
+    dependsOn jacocoTestReport
+    // Определение правил проверки метрик покрытия кода
+    violationRules {
+        // Правило проверки общего покрытия по всему пакету алгоритмов
+        rule {
+            // Применение правила ко всему проверяемому набору классов (BUNDLE)
+            element = 'BUNDLE'
+            // Задание порогового ограничения для выбранной метрики
+            limit {
+                // Проверка покрытия по исполняемым строкам кода (LINE)
+                counter = 'LINE'
+                // Измерение доли покрытых строк в виде коэффициента от 0.0 до 1.0
+                value = 'COVEREDRATIO'
+                // Установка минимально допустимого порога покрытия на уровне 80% (0.80)
+                minimum = 0.80
+            }
+        }
+    }
+    // Фильтрация проверяемых классов после оценки конфигурации проекта
+    afterEvaluate {
+        // Ограничение проверки порога только пакетом com/heroes_task/programs
+        classDirectories.setFrom(files(classDirectories.files.collect {
+            // Исключение вспомогательных и библиотечных классов из расчёта порога
+            fileTree(dir: it, include: ['com/heroes_task/programs/**'])
+        }))
+    }
+}
+
+// Привязка проверки порога покрытия к стандартной жизненной фазе check в Gradle
+check.dependsOn jacocoTestCoverageVerification
