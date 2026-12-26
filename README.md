@@ -478,36 +478,35 @@ test {
 
 Все тестовые классы расположены в пакете `com.heroes_task.programs` и охватывают функциональные требования, граничные случаи (защита от `null`, некорректных входных данных и зацикливания), а также нагрузочное тестирование алгоритмической сложности.
 
-| № | Тестируемый модуль | Тестовый метод | Описание проверяемого сценария | Статус |
-| :-: | :--- | :--- | :--- | :-: |
-| 1 | `GeneratePresetImpl` | `testGenerateEdgeCasesEmptyAndLowBudget` | Возврат пустой армии с нулевой стоимостью при пустом списке типов юнитов или бюджете ниже цены самого дешёвого бойца | **SUCCESS** |
-| 2 | `GeneratePresetImpl` | `testGenerateTieBreakerByHealthToCostRatio` | Приоритет более живучего юнита по вторичному критерию `health / cost` при одинаковой удельной атаке (`attack / cost`) | **SUCCESS** |
-| 3 | `GeneratePresetImpl` | `testGenerateRespectsBudgetAndUnitTypeLimit` | Соблюдение бюджета 1500 очков, лимита 11 юнитов одного типа и уникальности имён формата «Тип Номер» | **SUCCESS** |
-| 4 | `GeneratePresetImpl` | `testGenerateAssignsUniqueValidCoordinatesInComputerZone` | Автоматическая расстановка юнитов противника в уникальные свободные клетки левой зоны поля ($X \in [0, 2]$, $Y \in [0, 20]$) | **SUCCESS** |
-| 5 | `GeneratePresetImpl` | `testGenerateLoadPerformance` | Нагрузочный тест: генерация армии из 10 000 типов юнитов при бюджете 50 000 очков быстрее 500 мс | **SUCCESS** |
-| 6 | `GeneratePresetImpl` | `testGenerateNullAndInvalidCostProtection` | Защита от `null` вместо списка прототипов и игнорирование юнитов с некорректной нулевой стоимостью | **SUCCESS** |
-| 7 | `SuitableForAttackUnitsFinderImpl` | `testGetSuitableUnitsForLeftArmyTarget` | Отбор открытых целей при атаке левой армии компьютера ($X \in [0, 2]$), перед которыми справа ($X + 1$) нет живого союзника | **SUCCESS** |
-| 8 | `SuitableForAttackUnitsFinderImpl` | `testGetSuitableUnitsForRightArmyTarget` | Отбор открытых целей при атаке правой армии игрока ($X \in [24, 26]$), перед которыми слева ($X - 1$) нет живого союзника | **SUCCESS** |
-| 9 | `SuitableForAttackUnitsFinderImpl` | `testEmptyAndAllDeadScenarios` | Возврат пустого списка целей при пустых рядах или гибели всех бойцов противника (`isAlive = false`) | **SUCCESS** |
-| 10 | `SuitableForAttackUnitsFinderImpl` | `testGetSuitableUnitsLoadPerformance` | Нагрузочный тест: линейный отбор открытых целей среди 30 000 юнитов в трёх рядах за $O(n)$ быстрее 300 мс | **SUCCESS** |
-| 11 | `SuitableForAttackUnitsFinderImpl` | `testGetSuitableUnitsNullProtection` | Защитная обработка `null`-списка рядов и `null`-ссылок на месте отдельных строк без исключений | **SUCCESS** |
-| 12 | `SuitableForAttackUnitsFinderImpl` | `testDeadAllyDoesNotBlockTarget` | Погибший юнит (`isAlive = false`) перестаёт прикрывать стоящего за ним в том же ряду живого союзника | **SUCCESS** |
-| 13 | `SuitableForAttackUnitsFinderImpl` | `testVerticalAndDiagonalAlliesDoNotBlockTarget` | Локализация прикрытия по горизонтали: союзники по вертикали и диагонали в соседних рядах не защищают юнит | **SUCCESS** |
-| 14 | `UnitTargetPathFinderImpl` | `testShortestDiagonalPathOnEmptyField` | Построение кратчайшего диагонального маршрута минимальной длины на свободном поле без препятствий | **SUCCESS** |
-| 15 | `UnitTargetPathFinderImpl` | `testUnreachableTargetReturnsEmptyList` | Возврат пустой последовательности координат при полной изоляции цели живыми препятствиями со всех 8 сторон | **SUCCESS** |
-| 16 | `UnitTargetPathFinderImpl` | `testPathAroundLiveObstacleAndThroughDeadUnit` | Обход живых препятствий по соседним клеткам и свободное прохождение траектории через погибших юнитов | **SUCCESS** |
-| 17 | `UnitTargetPathFinderImpl` | `testGetTargetPathLoadPerformance` | Нагрузочный тест: 1 000 последовательных поисков пути A* через всё поле в обход стены препятствий быстрее 500 мс | **SUCCESS** |
-| 18 | `UnitTargetPathFinderImpl` | `testGetTargetPathBoundaryAndNullCases` | Защита от `null`-юнитов и выхода за границы карты $27 \times 21$, а также возврат одной точки при совпадении старта и цели | **SUCCESS** |
-| 19 | `SimulateBattleImpl` | `testSimulationTerminatesWhenNoUnitCanAttack` | Защита от бесконечного цикла: безопасное завершение боя, если ни один юнит за раунд не может совершить атаку | **SUCCESS** |
-| 20 | `SimulateBattleImpl` | `testHealthReductionAndDeathAfterAttack` | Корректное уменьшение очков здоровья цели при получении урона и перевод бойца в статус погибшего при $\text{HP} \le 0$ | **SUCCESS** |
-| 21 | `SimulateBattleImpl` | `testSimulateBattleLoadPerformance` | Нагрузочный тест: симуляция масштабного сражения 200 на 200 юнитов (400 бойцов) до полной победы быстрее 1 000 мс | **SUCCESS** |
-| 22 | `SimulateBattleImpl` | `testTurnOrderByAttackAndDeadUnitSkip` | Ранжирование участников раунда по убыванию базовой атаки и пропуск хода юнитами, погибшими до своей очереди | **SUCCESS** |
-| 23 | `SimulateBattleImpl` | `testSimulateNullArmiesAndUnequalTeamSizes` | Защита от `null`-армий и корректное дохаживание оставшихся юнитов большей армии при неравных составах (3 против 1) | **SUCCESS** |
+| № | Модуль и тестовый метод | Описание проверяемого сценария | Статус |
+| :-: | :--- | :--- | :-: |
+| 1 | `GeneratePresetImpl`<br>`testGenerateEdgeCasesEmptyAndLowBudget` | Возврат пустой армии с нулевой стоимостью при пустом списке типов юнитов или бюджете ниже цены самого дешёвого бойца | **SUCCESS** |
+| 2 | `GeneratePresetImpl`<br>`testGenerateTieBreakerByHealthToCostRatio` | Приоритет более живучего юнита по вторичному критерию `health / cost` при одинаковой удельной атаке (`attack / cost`) | **SUCCESS** |
+| 3 | `GeneratePresetImpl`<br>`testGenerateRespectsBudgetAndUnitTypeLimit` | Соблюдение бюджета 1500 очков, лимита 11 юнитов одного типа и уникальности имён формата «Тип Номер» | **SUCCESS** |
+| 4 | `GeneratePresetImpl`<br>`testGenerateAssignsUniqueValidCoordinatesInComputerZone` | Автоматическая расстановка юнитов противника в уникальные свободные клетки левой зоны поля ($X \in [0, 2]$, $Y \in [0, 20]$) | **SUCCESS** |
+| 5 | `GeneratePresetImpl`<br>`testGenerateLoadPerformance` | Нагрузочный тест: генерация армии из 10 000 типов юнитов при бюджете 50 000 очков быстрее 500 мс | **SUCCESS** |
+| 6 | `GeneratePresetImpl`<br>`testGenerateNullAndInvalidCostProtection` | Защита от `null` вместо списка прототипов и игнорирование юнитов с некорректной нулевой стоимостью | **SUCCESS** |
+| 7 | `SuitableForAttackUnitsFinderImpl`<br>`testGetSuitableUnitsForLeftArmyTarget` | Отбор открытых целей при атаке левой армии компьютера ($X \in [0, 2]$), перед которыми справа ($X + 1$) нет живого союзника | **SUCCESS** |
+| 8 | `SuitableForAttackUnitsFinderImpl`<br>`testGetSuitableUnitsForRightArmyTarget` | Отбор открытых целей при атаке правой армии игрока ($X \in [24, 26]$), перед которыми слева ($X - 1$) нет живого союзника | **SUCCESS** |
+| 9 | `SuitableForAttackUnitsFinderImpl`<br>`testEmptyAndAllDeadScenarios` | Возврат пустого списка целей при пустых рядах или гибели всех бойцов противника (`isAlive = false`) | **SUCCESS** |
+| 10 | `SuitableForAttackUnitsFinderImpl`<br>`testGetSuitableUnitsLoadPerformance` | Нагрузочный тест: линейный отбор открытых целей среди 30 000 юнитов в трёх рядах за $O(n)$ быстрее 300 мс | **SUCCESS** |
+| 11 | `SuitableForAttackUnitsFinderImpl`<br>`testGetSuitableUnitsNullProtection` | Защитная обработка `null`-списка рядов и `null`-ссылок на месте отдельных строк без исключений | **SUCCESS** |
+| 12 | `SuitableForAttackUnitsFinderImpl`<br>`testDeadAllyDoesNotBlockTarget` | Погибший юнит (`isAlive = false`) перестаёт прикрывать стоящего за ним в том же ряду живого союзника | **SUCCESS** |
+| 13 | `SuitableForAttackUnitsFinderImpl`<br>`testVerticalAndDiagonalAlliesDoNotBlockTarget` | Локализация прикрытия по горизонтали: союзники по вертикали и диагонали в соседних рядах не защищают юнит | **SUCCESS** |
+| 14 | `UnitTargetPathFinderImpl`<br>`testShortestDiagonalPathOnEmptyField` | Построение кратчайшего диагонального маршрута минимальной длины на свободном поле без препятствий | **SUCCESS** |
+| 15 | `UnitTargetPathFinderImpl`<br>`testUnreachableTargetReturnsEmptyList` | Возврат пустой последовательности координат при полной изоляции цели живыми препятствиями со всех 8 сторон | **SUCCESS** |
+| 16 | `UnitTargetPathFinderImpl`<br>`testPathAroundLiveObstacleAndThroughDeadUnit` | Обход живых препятствий по соседним клеткам и свободное прохождение траектории через погибших юнитов | **SUCCESS** |
+| 17 | `UnitTargetPathFinderImpl`<br>`testGetTargetPathLoadPerformance` | Нагрузочный тест: 1 000 последовательных поисков пути A* через всё поле в обход стены препятствий быстрее 500 мс | **SUCCESS** |
+| 18 | `UnitTargetPathFinderImpl`<br>`testGetTargetPathBoundaryAndNullCases` | Защита от `null`-юнитов и выхода за границы карты $27 \times 21$, а также возврат одной точки при совпадении старта и цели | **SUCCESS** |
+| 19 | `SimulateBattleImpl`<br>`testSimulationTerminatesWhenNoUnitCanAttack` | Защита от бесконечного цикла: безопасное завершение боя, если ни один юнит за раунд не может совершить атаку | **SUCCESS** |
+| 20 | `SimulateBattleImpl`<br>`testHealthReductionAndDeathAfterAttack` | Корректное уменьшение очков здоровья цели при получении урона и перевод бойца в статус погибшего при $\text{HP} \le 0$ | **SUCCESS** |
+| 21 | `SimulateBattleImpl`<br>`testSimulateBattleLoadPerformance` | Нагрузочный тест: симуляция масштабного сражения 200 на 200 юнитов (400 бойцов) до полной победы быстрее 1 000 мс | **SUCCESS** |
+| 22 | `SimulateBattleImpl`<br>`testTurnOrderByAttackAndDeadUnitSkip` | Ранжирование участников раунда по убыванию базовой атаки и пропуск хода юнитами, погибшими до своей очереди | **SUCCESS** |
+| 23 | `SimulateBattleImpl`<br>`testSimulateNullArmiesAndUnequalTeamSizes` | Защита от `null`-армий и корректное дохаживание оставшихся юнитов большей армии при неравных составах (3 против 1) | **SUCCESS** |
 
 **23 из 23 тестов успешно пройдены (`Итоговый результат: SUCCESS`)**.
 
-<details>
-<summary><b>Показать полный консольный вывод прогона тестов (./gradlew clean check jar)</b></summary>
+Полный консольный вывод прогона тестов (./gradlew clean check jar)
 
 ```text
 > Task :test
@@ -563,7 +562,6 @@ test {
 BUILD SUCCESSFUL in 1s
 8 actionable tasks: 8 executed
 ```
-</details>
 
 ---
 
