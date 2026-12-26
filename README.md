@@ -375,21 +375,15 @@ GeneratePresetImpl.generate(unitList, maxPoints)
 | **`JaCoCo`** | Плагин анализа и проверки процента покрытия кода тестами | `0.8.11` | Встроенный плагин Gradle (`id 'jacoco'`) |
 
 ### 3.1. Подключение игровой библиотеки `heroes_task_lib-1.0-SNAPSHOT.jar`
-Библиотека уже находится в директории `heroes_student_task/libs/heroes_task_lib-1.0-SNAPSHOT.jar`.
 
-**Установка через Gradle (`build.gradle`):**
-```groovy
-dependencies {
-    compileOnly files('libs/heroes_task_lib-1.0-SNAPSHOT.jar')
-    testImplementation files('libs/heroes_task_lib-1.0-SNAPSHOT.jar')
-}
-```
+Библиотека контрактов и моделей данных уже находится в репозитории по пути [`libs/heroes_task_lib-1.0-SNAPSHOT.jar`](libs/heroes_task_lib-1.0-SNAPSHOT.jar).
 
-**Установка в нативный модуль IntelliJ IDEA (без Gradle):**
-1. Откройте проект `heroes_student_task` в IntelliJ IDEA.
-2. Перейдите в меню **File → Project Structure → Libraries** (`Ctrl + Alt + Shift + S`).
-3. Нажмите кнопку **`+` → Java**, выберите `libs/heroes_task_lib-1.0-SNAPSHOT.jar` и нажмите **OK**.
-4. Привяжите библиотеку к модулю `heroes_student_task` и нажмите **Apply → OK**.
+* **Установка через Gradle ([`build.gradle`](build.gradle)):** библиотека автоматически подключается к основному и тестовому наборам исходного кода при сборке проекта.
+* **Установка в нативный модуль IntelliJ IDEA (без Gradle):**
+  1. Откройте проект `heroes_student_task` в IntelliJ IDEA.
+  2. Перейдите в меню **File → Project Structure → Libraries** (`Ctrl + Alt + Shift + S`).
+  3. Нажмите кнопку **+** → **Java**, выберите `libs/heroes_task_lib-1.0-SNAPSHOT.jar` и нажмите **OK**.
+  4. Привяжите библиотеку к модулю `heroes_student_task` и нажмите **Apply → OK**.
 
 ### 3.2. Установка и подключение JUnit 5 и JaCoCo
 
