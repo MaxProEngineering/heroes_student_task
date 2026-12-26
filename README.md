@@ -128,7 +128,9 @@
     │   └── workflows/
     │       └── ci.yml                                # Автопроверка тестов и покрытия в GitHub Actions
     ├── gradle/
-    │   └── wrapper/                                  # Файлы обёртки Gradle (gradle-wrapper.jar и properties)
+    │   └── wrapper/
+    │       ├── gradle-wrapper.jar                    # Исполняемый архив обёртки Gradle
+    │       └── gradle-wrapper.properties             # Конфигурация версии Gradle (8.7)
     ├── jar/
     │   └── heroes_student_task.jar                   # Готовый собранный JAR-файл проекта для проверки
     ├── libs/
@@ -141,31 +143,29 @@
     │                                                 #     ComputerPikemanProgram, ComputerSwordsmanProgram
     │                                                 #   - UserArcherProgram, UserKnightProgram,
     │                                                 #     UserPikemanProgram, UserSwordsmanProgram
-    ├── out/
-    │   └── artifacts/
-    │       └── heroes_student_task_jar/
-    │           └── heroes_student_task.jar           # Промежуточный артефакт сборки IntelliJ IDEA
+    │ 
     ├── src/                                          # Исходный код (Sources Root)
     │   └── com/
     │       └── heroes_task/
     │           └── programs/
     │               ├── GeneratePresetImpl.java                   # Жадный подбор армии компьютера
-    │               ├── SimulateBattleImpl.java                 # Пошаговая симуляция боя
+    │               ├── SimulateBattleImpl.java                   # Пошаговая симуляция боя
     │               ├── SuitableForAttackUnitsFinderImpl.java     # Фильтрация целей по рядам
     │               └── UnitTargetPathFinderImpl.java             # Поиск кратчайшего пути A*
+    │      
     ├── test/                                         # Модульные и нагрузочные тесты (Test Sources Root)
     │   └── com/
     │       └── heroes_task/
     │           └── programs/
-    │               ├── GeneratePresetImplTest.java               # Unit + Load тесты генератора (6 тестов)
-    │               ├── SimulateBattleImplTest.java             # Unit + Load тесты симуляции боя (5 тестов)
-    │               ├── SuitableForAttackUnitsFinderImplTest.java   # Unit + Load тесты отбора целей (7 тестов)
-    │               └── UnitTargetPathFinderImplTest.java         # Unit + Load тесты поиска пути (5 тестов)
+    │               ├── GeneratePresetImplTest.java                # Unit + Load тесты генератора (6 тестов)
+    │               ├── SimulateBattleImplTest.java                # Unit + Load тесты симуляции боя (5 тестов)
+    │               ├── SuitableForAttackUnitsFinderImplTest.java  # Unit + Load тесты отбора целей (7 тестов)
+    │               └── UnitTargetPathFinderImplTest.java          # Unit + Load тесты поиска пути (5 тестов)
+    │        
     ├── .gitignore                                    # Исключения Git (сохраняет jar/ и libs/)
     ├── build.gradle                                  # Конфигурация сборки Gradle, JUnit 5 и JaCoCo
     ├── gradlew                                       # Скрипт запуска Gradle Wrapper (Linux / macOS)
     ├── gradlew.bat                                   # Скрипт запуска Gradle Wrapper (Windows)
-    ├── heroes_student_task.iml                       # Дескриптор модуля IntelliJ IDEA
     └── README.md                                     # Документация проекта и расчёт сложности
 ```
 
